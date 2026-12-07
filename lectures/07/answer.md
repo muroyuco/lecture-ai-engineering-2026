@@ -71,18 +71,84 @@
 2026-12-07T03:02:18.699000+00:00 2026/12/07/[$LATEST]21f6f2b27fec47efb26301365ae6f83e REPORT RequestId: f0d34960-f0ec-43ac-9728-bd21d3f08049        Duration: 2734.50 ms    Billed Duration: 3084 ms        Memory Size: 128 MB     Max Memory Used: 90 MB      Init Duration: 349.24 ms
 ```
 
-- 気づき・疑問：
+- 気づき・疑問：演習を手順通りやったが、いまいち何をしているのか理解しきれなかった。
 
 ## 宿題
 
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
-- どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
+- どこまで進んだか：基礎 
 - やったこと：
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
-- AI ツールを使った箇所と、自分で確かめた範囲：
-- 気づき・疑問：
+     ・動作
+     　（時刻）2026-12-07T03:02:18.699Z
+     　（使ったモデル）us.amazon.nova-lite-v1:0
+     　（トークン数）30
+     　（実行時間）2734.5ms
+     ・公開範囲
+     　　登録されたメールアドレス
+     ・構成
+          terraform output model_id
+          data.archive_file.chat_lambda
+          data.aws_caller_identity.current
+          data.aws_cloudfront_cache_policy.caching_optimized
+          data.aws_cloudfront_response_headers_policy.security_headers
+          data.aws_iam_policy_document.chat_lambda_bedrock
+          data.aws_iam_policy_document.lambda_assume_role
+          data.aws_iam_policy_document.website_bucket
+          data.aws_region.current
+          aws_api_gateway_authorizer.cognito
+          aws_api_gateway_deployment.chatbot
+          aws_api_gateway_gateway_response.cors["DEFAULT_4XX"]
+          aws_api_gateway_gateway_response.cors["DEFAULT_5XX"]
+          aws_api_gateway_integration.chat_post
+          aws_api_gateway_integration.options["chat"]
+          aws_api_gateway_integration.options["root"]
+          aws_api_gateway_integration_response.options["chat"]
+          aws_api_gateway_integration_response.options["root"]
+          aws_api_gateway_method.chat_post
+          aws_api_gateway_method.options["chat"]
+          aws_api_gateway_method.options["root"]
+          aws_api_gateway_method_response.options["chat"]
+          aws_api_gateway_method_response.options["root"]
+          aws_api_gateway_resource.chat
+          aws_api_gateway_rest_api.chatbot
+          aws_api_gateway_stage.prod
+          aws_cloudfront_distribution.website
+          aws_cloudfront_origin_access_control.website
+          aws_cloudwatch_log_group.chat_lambda
+          aws_cognito_user.allowed[0]
+          aws_cognito_user_pool.chatbot
+          aws_cognito_user_pool_client.chatbot
+          aws_iam_role.chat_lambda
+          aws_iam_role_policy.chat_lambda_bedrock
+          aws_iam_role_policy_attachment.chat_lambda_basic
+          aws_lambda_function.chat
+          aws_lambda_permission.api_gateway
+          aws_s3_bucket.website
+          aws_s3_bucket_cors_configuration.website
+          aws_s3_bucket_policy.website
+          aws_s3_bucket_public_access_block.website
+          aws_s3_object.config_js
+          aws_s3_object.frontend["assets/index-CcxwEGk7.css"]
+          aws_s3_object.frontend["assets/index-Y9S7VBKr.js"]
+          aws_s3_object.index_html
+          "us.amazon.nova-lite-v1:0"
+     ・月額試算
+          自分1人で毎日5回（入出力各300トークン） × 30日 = 150回/月　として計算
+          Amazon Nova Lite
+               Price per 1M input tokens　USD 0.06
+               Price per 1M output tokens　USD 0.24
+          1回当たりの費用
+               300*0.06/1,000,0000 + 300*0.24/1,000,0000 = 0.00009
+          月額費用（150回/月）
+               0.00009*150 = 0.0135(約2円前後)
+          無料枠については調べきれなかった
 
+- AI ツールを使った箇所と、自分で確かめた範囲：
+     AIにわからないところを聞きながら進めました。
+- 気づき・疑問：
+     Amazon Bedrock の料金体系が複雑で、どうしてそうなっているのか疑問に思った。
 ### 実装 の記録
 
 <!-- 実装まで進んだら書きます。 -->
@@ -125,6 +191,9 @@
 <!-- 宿題まで書き終え、もう AWS を使わないと決めたときに片付けて、この欄を書いて push します。
      期限を過ぎても発展を続ける場合は「後で行う」を選んで予定の時期を書き、片付けたらこの欄を書き直して push します。 -->
 
-- 片付けの状況：済 / 後で行う（予定の時期：　　）
+- 片付けの状況：済 
 - `terraform destroy` の最後の行：
+     Destroy complete! Resources: 36 destroyed.
 - state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）：
+     バケット simplechat-tfstate-[id]-us-east-1 を削除しました。
+
